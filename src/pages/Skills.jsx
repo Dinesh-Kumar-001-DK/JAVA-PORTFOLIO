@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { skillCategories } from '../data/skills';
+import { usePortfolio } from '../context/PortfolioContext';
 import { updatePageMeta } from '../utils/seo';
 import PageTransition from '../components/common/PageTransition';
 import PageHeader from '../components/common/PageHeader';
@@ -8,6 +8,8 @@ import SkillCard from '../components/cards/SkillCard';
 import CtaCard from '../components/cards/CtaCard';
 
 export default function Skills() {
+  const { skills } = usePortfolio();
+
   useEffect(() => {
     updatePageMeta({
       title: 'Skills',
@@ -25,7 +27,7 @@ export default function Skills() {
       />
 
       <div className="space-y-10">
-        {skillCategories.map((group) => (
+        {skills.map((group) => (
           <section key={group.category} aria-label={group.category}>
             <ScrollReveal>
               <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">

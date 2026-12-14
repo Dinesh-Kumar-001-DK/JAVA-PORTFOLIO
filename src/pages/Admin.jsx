@@ -13,6 +13,8 @@ import PageHeader from '../components/common/PageHeader';
 import AdminAuthGate from '../components/admin/AdminAuthGate';
 import ProfileAdminTab from '../components/admin/ProfileAdminTab';
 import ProjectsAdminTab from '../components/admin/ProjectsAdminTab';
+import SkillsAdminTab from '../components/admin/SkillsAdminTab';
+import ServicesAdminTab from '../components/admin/ServicesAdminTab';
 import CertificatesAdminTab from '../components/admin/CertificatesAdminTab';
 import ExperienceAdminTab from '../components/admin/ExperienceAdminTab';
 
@@ -21,8 +23,10 @@ const ADMIN_SESSION_KEY = 'dinesh_admin_unlocked_v1';
 const tabs = [
   { id: 'profile', label: 'Profile, CGPA & Resume' },
   { id: 'projects', label: 'Projects & Images' },
-  { id: 'certificates', label: 'Certificates & Drive Links' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'services', label: 'Services' },
   { id: 'experience', label: 'Experience & Education' },
+  { id: 'certificates', label: 'Certificates & Drive Links' },
 ];
 
 export default function Admin() {
@@ -32,6 +36,8 @@ export default function Admin() {
     certificates,
     experience,
     education,
+    skills,
+    services,
     importPortfolioJson,
     resetAllData,
   } = usePortfolio();
@@ -50,7 +56,8 @@ export default function Admin() {
   useEffect(() => {
     updatePageMeta({
       title: 'Admin CMS',
-      description: 'Manage portfolio resume, CGPA, projects, certificates, and about details.',
+      description:
+        'Manage portfolio resume, CGPA, projects, skills, services, experience, certificates, and about details.',
     });
   }, []);
 
@@ -78,7 +85,7 @@ export default function Admin() {
   };
 
   const handleExportJson = () => {
-    const payload = { profile, projects, certificates, experience, education };
+    const payload = { profile, projects, certificates, experience, education, skills, services };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -110,14 +117,13 @@ export default function Admin() {
       <PageHeader
         eyebrow="PORTFOLIO CMS"
         title="Admin Panel"
-        subtitle="Manage your Resume document, About & CGPA, Projects (images & links), and Certificate Drive links."
+        subtitle="Manage your Resume, About & CGPA, Projects, Skills, Services, Experience, and Certificates."
       />
 
       {!unlocked ? (
         <AdminAuthGate onUnlock={handleUnlock} />
       ) : (
         <div className="space-y-6">
-          {/* Action Toolbar */}
           <div className="bento-card flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6">
             <div className="flex flex-wrap gap-2" role="tablist" aria-label="Admin sections">
               {tabs.map((tab) => (
@@ -190,8 +196,10 @@ export default function Admin() {
 
           {activeTab === 'profile' && <ProfileAdminTab onNotify={notify} />}
           {activeTab === 'projects' && <ProjectsAdminTab onNotify={notify} />}
-          {activeTab === 'certificates' && <CertificatesAdminTab onNotify={notify} />}
+          {activeTab === 'skills' && <SkillsAdminTab onNotify={notify} />}
+          {activeTab === 'services' && <ServicesAdminTab onNotify={notify} />}
           {activeTab === 'experience' && <ExperienceAdminTab onNotify={notify} />}
+          {activeTab === 'certificates' && <CertificatesAdminTab onNotify={notify} />}
         </div>
       )}
     </PageTransition>

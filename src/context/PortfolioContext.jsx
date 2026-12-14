@@ -3,6 +3,8 @@ import { profileData } from '../data/profile';
 import { projectsData } from '../data/projects';
 import { certificatesData } from '../data/certificates';
 import { experienceData, educationData } from '../data/experience';
+import { skillCategories } from '../data/skills';
+import { servicesData } from '../data/services';
 import cmsOverrides from '../data/cmsOverrides.json';
 
 const CMS_STORAGE_KEY = 'dinesh_portfolio_cms_v1';
@@ -19,6 +21,8 @@ function buildDefaultState() {
     certificates: certificatesData,
     experience: experienceData,
     education: educationData,
+    skills: skillCategories,
+    services: servicesData,
   };
 
   if (cmsOverrides && typeof cmsOverrides === 'object') {
@@ -36,6 +40,8 @@ function buildDefaultState() {
       education: Array.isArray(cmsOverrides.education)
         ? cmsOverrides.education
         : base.education,
+      skills: Array.isArray(cmsOverrides.skills) ? cmsOverrides.skills : base.skills,
+      services: Array.isArray(cmsOverrides.services) ? cmsOverrides.services : base.services,
     };
   }
 
@@ -60,10 +66,11 @@ function loadInitialState() {
         education: Array.isArray(parsed.education)
           ? parsed.education
           : defaults.education,
+        skills: Array.isArray(parsed.skills) ? parsed.skills : defaults.skills,
+        services: Array.isArray(parsed.services) ? parsed.services : defaults.services,
       };
     }
 
-    // Migrate any certificate links saved previously
     const legacyRaw = localStorage.getItem(LEGACY_CERT_KEY);
     if (legacyRaw) {
       const legacyLinks = JSON.parse(legacyRaw);
@@ -154,6 +161,64 @@ export function PortfolioProvider({ children }) {
           };
         }),
 
+      upsertSkillCategory: (categoryName, description) =>
+        setData((prev) => {
+          const exists = prev.skills.some((cat) => cat.category === categoryName);
+          if (exists) {
+            return {
+              ...prev,
+              skills: prev.skills.map((cat) =>
+                cat.category === categoryName ? { ...cat, description } : cat
+              ),
+            };
+          }
+          return {
+            ...prev,
+            skills: [...prev.skills, { category: categoryName, description, items: [] }],
+          };
+        }),
+
+      upsertSkillItem: (categoryName, skillItem, previousName) =>
+        setData((prev) => ({
+          ...prev,
+          skills: prev.skills.map((cat) => {
+            if (cat.category !== categoryName) return cat;
+            const targetName = previousName || skillItem.name;
+            const exists = cat.items.some((item) => item.name === targetName);
+            const nextItems = exists
+              ? cat.items.map((item) => (item.name === targetName ? skillItem : item))
+              : [...cat.items, skillItem];
+            return { ...cat, items: nextItems };
+          }),
+        })),
+
+      deleteSkillItem: (categoryName, skillName) =>
+        setData((prev) => ({
+          ...prev,
+          skills: prev.skills.map((cat) =>
+            cat.category === categoryName
+              ? { ...cat, items: cat.items.filter((item) => item.name !== skillName) }
+              : cat
+          ),
+        })),
+
+      upsertService: (service) =>
+        setData((prev) => {
+          const exists = prev.services.some((item) => item.id === service.id);
+          return {
+            ...prev,
+            services: exists
+              ? prev.services.map((item) => (item.id === service.id ? service : item))
+              : [...prev.services, service],
+          };
+        }),
+
+      deleteService: (id) =>
+        setData((prev) => ({
+          ...prev,
+          services: prev.services.filter((item) => item.id !== id),
+        })),
+
       importPortfolioJson: (parsed) => {
         if (!parsed || typeof parsed !== 'object') {
           throw new Error('Invalid JSON structure.');
@@ -171,6 +236,8 @@ export function PortfolioProvider({ children }) {
           education: Array.isArray(parsed.education)
             ? parsed.education
             : defaults.education,
+          skills: Array.isArray(parsed.skills) ? parsed.skills : defaults.skills,
+          services: Array.isArray(parsed.services) ? parsed.services : defaults.services,
         });
       },
 

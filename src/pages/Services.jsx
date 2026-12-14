@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { FiCheck, FiCode, FiLayers, FiZap, FiCompass } from 'react-icons/fi';
-import { servicesData } from '../data/services';
+import { usePortfolio } from '../context/PortfolioContext';
 import { updatePageMeta } from '../utils/seo';
 import PageTransition from '../components/common/PageTransition';
 import PageHeader from '../components/common/PageHeader';
@@ -15,6 +15,8 @@ const serviceIconMap = {
 };
 
 export default function Services() {
+  const { services } = usePortfolio();
+
   useEffect(() => {
     updatePageMeta({
       title: 'Services',
@@ -33,7 +35,7 @@ export default function Services() {
 
       <div className="space-y-6">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {servicesData.map((service, index) => {
+          {services.map((service, index) => {
             const Icon = serviceIconMap[service.iconKey] || FiCode;
             return (
               <ScrollReveal key={service.id} delay={index * 0.06}>
@@ -57,7 +59,7 @@ export default function Services() {
                   </div>
 
                   <ul className="mt-6 space-y-2.5 border-t border-white/8 pt-5">
-                    {service.deliverables.map((item) => (
+                    {(service.deliverables || []).map((item) => (
                       <li
                         key={item}
                         className="flex items-center gap-2.5 text-xs font-medium text-white/85 sm:text-sm"
