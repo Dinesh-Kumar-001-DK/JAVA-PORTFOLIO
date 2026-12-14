@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { certificatesData } from '../data/certificates';
+import { usePortfolio } from '../context/PortfolioContext';
 import { updatePageMeta } from '../utils/seo';
 import PageTransition from '../components/common/PageTransition';
 import PageHeader from '../components/common/PageHeader';
@@ -8,20 +8,11 @@ import CertificateCard from '../components/cards/CertificateCard';
 import CertificateModal from '../components/cards/CertificateModal';
 import CtaCard from '../components/cards/CtaCard';
 
-const STORAGE_KEY = 'dinesh_cert_links_v1';
-
 export default function Certificates() {
-  const categories = ['All', ...new Set(certificatesData.map((c) => c.category))];
+  const { certificates, upsertCertificate } = usePortfolio();
+  const categories = ['All', ...new Set(certificates.map((c) => c.category).filter(Boolean))];
   const [filter, setFilter] = useState('All');
   const [selectedCert, setSelectedCert] = useState(null);
-  const [savedLinks, setSavedLinks] = useState(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : {};
-    } catch {
-      return {};
-    }
-  });
 
   useEffect(() => {
     updatePageMeta({
@@ -32,26 +23,17 @@ export default function Certificates() {
   }, []);
 
   const handleSaveLink = (certId, url) => {
-    setSavedLinks((prev) => {
-      const next = { ...prev };
-      if (url) {
-        next[certId] = url;
-      } else {
-        delete next[certId];
-      }
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage errors in private mode
-      }
-      return next;
-    });
+    const existing = certificates.find((item) => item.id === certId);
+    if (!existing) return;
+    const updated = { ...existing, driveLink: url, imageUrl: url ? existing.imageUrl : '' };
+    upsertCertificate(updated);
+    setSelectedCert(updated);
   };
 
   const visible =
     filter === 'All'
-      ? certificatesData
-      : certificatesData.filter((item) => item.category === filter);
+      ? certificates
+      : certificates.filter((item) => item.category === filter);
 
   return (
     <PageTransition>
@@ -93,7 +75,7 @@ export default function Certificates() {
             <ScrollReveal key={cert.id} delay={index * 0.06}>
               <CertificateCard
                 cert={cert}
-                customLink={savedLinks[cert.id]}
+                customLink={cert.driveLink || cert.imageUrl}
                 onPreview={setSelectedCert}
               />
             </ScrollReveal>
@@ -107,7 +89,7 @@ export default function Certificates() {
 
       <CertificateModal
         cert={selectedCert}
-        customLink={selectedCert ? savedLinks[selectedCert.id] : ''}
+        customLink={selectedCert ? selectedCert.driveLink || selectedCert.imageUrl : ''}
         onSaveLink={handleSaveLink}
         onClose={() => setSelectedCert(null)}
       />

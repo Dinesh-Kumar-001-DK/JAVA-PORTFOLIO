@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
-import { profileData } from '../../data/profile';
+import { FiLock } from 'react-icons/fi';
+import { usePortfolio } from '../../context/PortfolioContext';
 
 export default function Footer() {
+  const { profile } = usePortfolio();
   const year = new Date().getFullYear();
 
   return (
@@ -11,11 +13,14 @@ export default function Footer() {
           to="/"
           className="text-2xl font-semibold tracking-tight text-white transition-opacity hover:opacity-85"
         >
-          {profileData.brand}
+          {profile.brand}
         </Link>
 
-        <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
-          {profileData.navLinks.map((item) => (
+        <nav
+          aria-label="Footer navigation"
+          className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3"
+        >
+          {profile.navLinks.map((item) => (
             <Link
               key={item.path}
               to={item.path}
@@ -24,10 +29,17 @@ export default function Footer() {
               {item.label}
             </Link>
           ))}
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-widest text-[#676767] transition-colors hover:text-[#5b78f6]"
+          >
+            <FiLock className="h-3 w-3" aria-hidden="true" />
+            Admin
+          </Link>
         </nav>
 
         <p className="text-xs text-[#676767]">
-          &copy; {year} {profileData.firstName} {profileData.lastName}{' '}
+          &copy; {year} {profile.firstName} {profile.lastName}{' '}
           <span className="text-[#5b78f6]">Crafted with React &amp; Tailwind CSS.</span>
         </p>
       </div>

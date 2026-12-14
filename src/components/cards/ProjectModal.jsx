@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FiExternalLink, FiGithub, FiX } from 'react-icons/fi';
 import MagneticButton from '../common/MagneticButton';
+import { resolveMediaUrl } from '../../utils/driveImage';
 
 export default function ProjectModal({ project, onClose }) {
   useEffect(() => {
@@ -54,6 +55,13 @@ export default function ProjectModal({ project, onClose }) {
             <h2 id="project-modal-title" className="text-2xl font-semibold text-white sm:text-3xl">
               {project.title}
             </h2>
+            {resolveMediaUrl(project.imageUrl) && (
+              <img
+                src={resolveMediaUrl(project.imageUrl)}
+                alt={project.title}
+                className="mt-4 max-h-60 w-full rounded-2xl border border-white/10 object-cover"
+              />
+            )}
             <p className="mt-2 text-sm font-medium text-[#5b78f6]">{project.metrics}</p>
             <p className="mt-4 text-sm leading-relaxed text-[#9f9f9f] sm:text-base">
               {project.description}

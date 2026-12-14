@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { projectCategories, projectsData } from '../data/projects';
+import { usePortfolio } from '../context/PortfolioContext';
 import { updatePageMeta } from '../utils/seo';
 import PageTransition from '../components/common/PageTransition';
 import PageHeader from '../components/common/PageHeader';
@@ -8,6 +8,8 @@ import ProjectCard from '../components/cards/ProjectCard';
 import ProjectModal from '../components/cards/ProjectModal';
 
 export default function Projects() {
+  const { projects } = usePortfolio();
+  const categories = ['All', ...new Set(projects.map((p) => p.category).filter(Boolean))];
   const [activeCategory, setActiveCategory] = useState('All');
   const [selectedProject, setSelectedProject] = useState(null);
 
@@ -21,8 +23,8 @@ export default function Projects() {
 
   const filteredProjects =
     activeCategory === 'All'
-      ? projectsData
-      : projectsData.filter((item) => item.category === activeCategory);
+      ? projects
+      : projects.filter((item) => item.category === activeCategory);
 
   return (
     <PageTransition>
@@ -32,13 +34,12 @@ export default function Projects() {
         subtitle="E-Commerce, Task Management, Portfolio Website, and Hackathon applications built with Java, Spring Boot & React.js."
       />
 
-      {/* Category Filter Pills */}
       <div
         role="tablist"
         aria-label="Filter projects by category"
         className="mb-8 flex flex-wrap items-center justify-center gap-2.5"
       >
-        {projectCategories.map((category) => {
+        {categories.map((category) => {
           const isActive = activeCategory === category;
           return (
             <button
@@ -59,7 +60,6 @@ export default function Projects() {
         })}
       </div>
 
-      {/* Bento Grid of Projects */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {filteredProjects.map((project, index) => (
           <ScrollReveal key={project.id} delay={index * 0.05}>

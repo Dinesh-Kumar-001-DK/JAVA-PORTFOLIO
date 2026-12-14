@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { FiGithub, FiLinkedin, FiMail, FiMapPin, FiPhone } from 'react-icons/fi';
-import { profileData } from '../data/profile';
+import { usePortfolio } from '../context/PortfolioContext';
 import { updatePageMeta } from '../utils/seo';
 import PageTransition from '../components/common/PageTransition';
 import PageHeader from '../components/common/PageHeader';
@@ -14,13 +14,14 @@ const socialIcons = {
 };
 
 export default function Contact() {
+  const { profile } = usePortfolio();
+
   useEffect(() => {
     updatePageMeta({
       title: 'Contact',
-      description:
-        'Contact Mannem Dinesh Kumar — Junior Java Full Stack Developer (+91 8610050976, dineshkumar2kk5@gmail.com).',
+      description: `Contact ${profile.firstName} ${profile.lastName} — ${profile.role} (${profile.phone}, ${profile.email}).`,
     });
-  }, []);
+  }, [profile]);
 
   return (
     <PageTransition>
@@ -31,7 +32,6 @@ export default function Contact() {
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left column: Contact Info + Social Info */}
         <div className="space-y-6 lg:col-span-4">
           <ScrollReveal>
             <div className="bento-card space-y-6 p-6 sm:p-7">
@@ -46,10 +46,10 @@ export default function Contact() {
                 <div>
                   <p className="text-xs uppercase tracking-wider text-[#676767]">Mail Me</p>
                   <a
-                    href={`mailto:${profileData.email}`}
+                    href={`mailto:${profile.email}`}
                     className="mt-1 block text-sm font-medium text-white transition-colors hover:text-[#5b78f6]"
                   >
-                    {profileData.email}
+                    {profile.email}
                   </a>
                 </div>
               </div>
@@ -61,10 +61,10 @@ export default function Contact() {
                 <div>
                   <p className="text-xs uppercase tracking-wider text-[#676767]">Phone</p>
                   <a
-                    href={`tel:${profileData.phone.replace(/\s+/g, '')}`}
+                    href={`tel:${(profile.phone || '').replace(/\s+/g, '')}`}
                     className="mt-1 block text-sm font-medium text-white transition-colors hover:text-[#5b78f6]"
                   >
-                    {profileData.phone}
+                    {profile.phone}
                   </a>
                 </div>
               </div>
@@ -75,7 +75,7 @@ export default function Contact() {
                 </span>
                 <div>
                   <p className="text-xs uppercase tracking-wider text-[#676767]">Location</p>
-                  <p className="mt-1 text-sm font-medium text-white">{profileData.location}</p>
+                  <p className="mt-1 text-sm font-medium text-white">{profile.location}</p>
                 </div>
               </div>
             </div>
@@ -87,7 +87,7 @@ export default function Contact() {
                 Social Info
               </h2>
               <div className="grid grid-cols-2 gap-3">
-                {profileData.socials.slice(0, 4).map((social) => {
+                {(profile.socials || []).slice(0, 4).map((social) => {
                   const Icon = socialIcons[social.name] || FiGithub;
                   return (
                     <a
@@ -108,7 +108,6 @@ export default function Contact() {
           </ScrollReveal>
         </div>
 
-        {/* Right column: EmailJS Contact Form */}
         <ScrollReveal delay={0.1} className="lg:col-span-8">
           <ContactForm />
         </ScrollReveal>

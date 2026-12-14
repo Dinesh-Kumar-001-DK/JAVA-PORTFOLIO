@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { FaJava } from 'react-icons/fa6';
 import { FiGithub, FiLinkedin } from 'react-icons/fi';
 import { SiDocker, SiMysql, SiReact, SiSpringboot } from 'react-icons/si';
-import { profileData } from '../data/profile';
+import { usePortfolio } from '../context/PortfolioContext';
 import { updatePageMeta } from '../utils/seo';
 import PageTransition from '../components/common/PageTransition';
 import ScrollReveal from '../components/common/ScrollReveal';
@@ -25,6 +25,8 @@ const serviceIcons = [
 ];
 
 export default function Home() {
+  const { profile } = usePortfolio();
+
   useEffect(() => {
     updatePageMeta({
       title: 'Home',
@@ -140,7 +142,7 @@ export default function Home() {
         {/* Row 3: Animated Stats + Let's work together CTA */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <ScrollReveal delay={0.1} className="lg:col-span-6">
-            <StatsCard stats={profileData.stats} />
+            <StatsCard stats={profile.stats} />
           </ScrollReveal>
 
           <ScrollReveal delay={0.14} className="lg:col-span-6">

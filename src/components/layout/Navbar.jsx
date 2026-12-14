@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FiMenu, FiX } from 'react-icons/fi';
-import { profileData } from '../../data/profile';
+import { usePortfolio } from '../../context/PortfolioContext';
 import MagneticButton from '../common/MagneticButton';
 
 export default function Navbar() {
+  const { profile } = usePortfolio();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
 
@@ -28,11 +29,11 @@ export default function Navbar() {
           to="/"
           className="text-2xl font-semibold tracking-tight text-white transition-opacity hover:opacity-85"
         >
-          {profileData.brand}
+          {profile.brand}
         </Link>
 
         <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex">
-          {profileData.navLinks.map((item) => (
+          {profile.navLinks.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
@@ -78,7 +79,7 @@ export default function Navbar() {
             className="overflow-hidden border-b border-white/10 bg-[#141414] lg:hidden"
           >
             <div className="mx-auto flex max-w-[1200px] flex-col gap-1 px-4 py-4 sm:px-6">
-              {profileData.navLinks.map((item) => (
+              {profile.navLinks.map((item) => (
                 <NavLink
                   key={item.path}
                   to={item.path}

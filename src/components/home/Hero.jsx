@@ -2,10 +2,11 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import PortraitArtwork from '../../assets/PortraitArtwork';
 import CornerArrow from '../common/CornerArrow';
-import { profileData } from '../../data/profile';
+import { usePortfolio } from '../../context/PortfolioContext';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 export default function Hero() {
+  const { profile } = usePortfolio();
   const prefersReduced = usePrefersReducedMotion();
 
   return (
@@ -16,7 +17,7 @@ export default function Hero() {
     >
       <Link
         to="/about"
-        aria-label={`About ${profileData.firstName} ${profileData.lastName}`}
+        aria-label={`About ${profile.firstName} ${profile.lastName}`}
         className="bento-card group relative flex h-full flex-col items-start gap-7 overflow-hidden p-7 sm:flex-row sm:items-center sm:p-9"
       >
         {/* Subtle animated ambient corner glow */}
@@ -36,19 +37,26 @@ export default function Hero() {
         <div className="relative z-10 flex h-full flex-1 flex-col justify-between">
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#5b78f6]">
-              {profileData.role}
+              {profile.role}
             </p>
             <h1 className="mt-2 text-3xl font-medium leading-[1.15] tracking-tight text-white sm:text-4xl">
-              {profileData.firstName}
+              {profile.firstName}
               <br />
-              {profileData.lastName}
+              {profile.lastName}
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-[#9f9f9f]">
-              {profileData.shortBio}
+              {profile.shortBio}
             </p>
           </div>
 
-          <div className="mt-6 flex justify-end">
+          <div className="mt-6 flex items-center justify-between gap-3">
+            {profile.resumeUrl ? (
+              <span className="rounded-full border border-[#5b78f6]/35 bg-[#5b78f6]/10 px-3 py-1 text-[11px] font-medium text-[#8fa4ff]">
+                Resume Attached
+              </span>
+            ) : (
+              <span />
+            )}
             <CornerArrow />
           </div>
         </div>

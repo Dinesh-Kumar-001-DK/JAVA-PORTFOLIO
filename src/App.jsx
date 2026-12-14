@@ -7,6 +7,7 @@ import CursorGlow from './components/common/CursorGlow';
 import LoadingScreen from './components/common/LoadingScreen';
 import MagneticButton from './components/common/MagneticButton';
 import { useScrollTop } from './hooks/useScrollTop';
+import { PortfolioProvider } from './context/PortfolioContext';
 
 // Route-level code splitting for fast initial bundle & Lighthouse 95+
 const Home = lazy(() => import('./pages/Home'));
@@ -17,6 +18,7 @@ const Experience = lazy(() => import('./pages/Experience'));
 const Services = lazy(() => import('./pages/Services'));
 const Certificates = lazy(() => import('./pages/Certificates'));
 const Contact = lazy(() => import('./pages/Contact'));
+const Admin = lazy(() => import('./pages/Admin'));
 
 function RouteFallback() {
   return (
@@ -50,40 +52,43 @@ export default function App() {
   useScrollTop();
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#0f0f0f] text-white">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#5b78f6] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
-      >
-        Skip to main content
-      </a>
+    <PortfolioProvider>
+      <div className="relative flex min-h-screen flex-col bg-[#0f0f0f] text-white">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#5b78f6] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        >
+          Skip to main content
+        </a>
 
-      <LoadingScreen />
-      <CursorGlow />
-      <Navbar />
+        <LoadingScreen />
+        <CursorGlow />
+        <Navbar />
 
-      <main
-        id="main-content"
-        className="mx-auto w-full max-w-[1200px] flex-1 px-4 pt-6 sm:px-6 sm:pt-10"
-      >
-        <Suspense fallback={<RouteFallback />}>
-          <AnimatePresence mode="wait">
-            <Routes location={location} key={location.pathname}>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/projects" element={<Projects />} />
-              <Route path="/skills" element={<Skills />} />
-              <Route path="/experience" element={<Experience />} />
-              <Route path="/services" element={<Services />} />
-              <Route path="/certificates" element={<Certificates />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </AnimatePresence>
-        </Suspense>
-      </main>
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-[1200px] flex-1 px-4 pt-6 sm:px-6 sm:pt-10"
+        >
+          <Suspense fallback={<RouteFallback />}>
+            <AnimatePresence mode="wait">
+              <Routes location={location} key={location.pathname}>
+                <Route path="/" element={<Home />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/projects" element={<Projects />} />
+                <Route path="/skills" element={<Skills />} />
+                <Route path="/experience" element={<Experience />} />
+                <Route path="/services" element={<Services />} />
+                <Route path="/certificates" element={<Certificates />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/admin" element={<Admin />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </AnimatePresence>
+          </Suspense>
+        </main>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </PortfolioProvider>
   );
 }

@@ -1,7 +1,9 @@
-import { profileData } from '../../data/profile';
+import { usePortfolio } from '../../context/PortfolioContext';
 
 export default function MarqueeBanner() {
-  const repeatedItems = [...profileData.marqueeItems, ...profileData.marqueeItems];
+  const { profile } = usePortfolio();
+  const items = profile.marqueeItems || [];
+  const repeatedItems = [...items, ...items];
 
   return (
     <div
